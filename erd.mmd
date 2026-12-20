@@ -1,0 +1,40 @@
+erDiagram
+    users ||--o{ events : "organizes 1:N / belongs-to N:1"
+    users ||--o{ bookings : "makes 1:N / belongs-to N:1"
+    events ||--o{ bookings : "receives 1:N / is-for N:1"
+
+    users {
+        BIGINT id PK "IDENTITY, NOT NULL"
+        TEXT name "NOT NULL"
+        TEXT email UK "NOT NULL, UNIQUE"
+        TEXT password "NOT NULL, hashed"
+        TEXT role "NOT NULL, DEFAULT attendee, CHECK attendee|organizer"
+        TIMESTAMPTZ created_at "NOT NULL, DEFAULT now()"
+        TIMESTAMPTZ updated_at "NOT NULL, DEFAULT now(), update trigger"
+    }
+
+    events {
+        BIGINT id PK "IDENTITY, NOT NULL"
+        TEXT title "NOT NULL, not unique"
+        TEXT description "NOT NULL"
+        TEXT category "NOT NULL"
+        TIMESTAMPTZ date "NOT NULL"
+        TEXT location "NOT NULL"
+        INTEGER total_seats "NOT NULL, CHECK > 0"
+        INTEGER available_seats "NOT NULL, DEFAULT total_seats by trigger, CHECK 0..total"
+        NUMERIC_10_2 price "NOT NULL, CHECK >= 0"
+        BIGINT organizer_id FK "NOT NULL, ON DELETE RESTRICT, indexed"
+        TIMESTAMPTZ created_at "NOT NULL, DEFAULT now()"
+        TIMESTAMPTZ updated_at "NOT NULL, DEFAULT now(), update trigger"
+    }
+
+    bookings {
+        BIGINT id PK "IDENTITY, NOT NULL"
+        BIGINT event_id FK "NOT NULL, ON DELETE RESTRICT, indexed"
+        BIGINT attendee_id FK "NOT NULL, ON DELETE RESTRICT, indexed"
+        INTEGER tickets_booked "NOT NULL, CHECK >= 1"
+        NUMERIC_10_2 total_price "NOT NULL, CHECK >= 0, stored snapshot"
+        TEXT status "NOT NULL, DEFAULT confirmed, CHECK confirmed|cancelled"
+        TIMESTAMPTZ created_at "NOT NULL, DEFAULT now()"
+        TIMESTAMPTZ updated_at "NOT NULL, DEFAULT now(), update trigger"
+    }

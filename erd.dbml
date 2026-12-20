@@ -1,0 +1,51 @@
+Table users {
+  id bigint [pk, increment, not null, note: 'GENERATED ALWAYS AS IDENTITY']
+  name text [not null]
+  email text [not null, unique]
+  password text [not null, note: 'Hashed password']
+  role text [not null, default: 'attendee', note: "CHECK role IN ('attendee', 'organizer')"]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table events {
+  id bigint [pk, increment, not null, note: 'GENERATED ALWAYS AS IDENTITY']
+  title text [not null, note: 'Not unique']
+  description text [not null]
+  category text [not null]
+  date timestamptz [not null]
+  location text [not null]
+  total_seats integer [not null, note: 'CHECK total_seats > 0']
+  available_seats integer [not null, note: 'Defaults to total_seats via BEFORE INSERT trigger; CHECK 0 <= available_seats <= total_seats']
+  price "numeric(10,2)" [not null, note: 'CHECK price >= 0']
+  organizer_id bigint [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    organizer_id [name: 'events_organizer_id_idx']
+  }
+}
+
+Table bookings {
+  id bigint [pk, increment, not null, note: 'GENERATED ALWAYS AS IDENTITY']
+  event_id bigint [not null]
+  attendee_id bigint [not null]
+  tickets_booked integer [not null, note: 'CHECK tickets_booked >= 1']
+  total_price "numeric(10,2)" [not null, note: 'CHECK total_price >= 0; price snapshot']
+  status text [not null, default: 'confirmed', note: "CHECK status IN ('confirmed', 'cancelled')"]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    event_id [name: 'bookings_event_id_idx']
+    attendee_id [name: 'bookings_attendee_id_idx']
+  }
+}
+
+// Both-end labels: users 1:N events; events N:1 users.
+Ref users_organize_events: users.id < events.organizer_id [delete: restrict]
+// Both-end labels: users 1:N bookings; bookings N:1 users.
+Ref users_make_bookings: users.id < bookings.attendee_id [delete: restrict]
+// Both-end labels: events 1:N bookings; bookings N:1 events.
+Ref events_receive_bookings: events.id < bookings.event_id [delete: restrict]
