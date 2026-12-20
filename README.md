@@ -83,7 +83,7 @@ The organizer relationship is separate from the many-to-many attendance relation
 ---
 
 ## ERD
-ERD link: <paste link here>
+ERD link: <https://drawsql.app/draw?t=d3624f0c-7845-40e4-835e-389c2475a6aa&view=1>
 
 The repository also includes `erd.dbml` and `erd.mmd` as importable ERD source files.
 
@@ -108,7 +108,7 @@ Bookings are joined to users through `attendee_id` and to events through `event_
 Requirement:  
 Find events that have never received a booking.
 
-Explanation:  
+Explanation: 
 For each event, `NOT EXISTS` checks that no booking row points to it. Cancelled bookings still count as history, so a cancelled-only event is not returned.
 
 ---
